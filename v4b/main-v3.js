@@ -87,8 +87,7 @@
   // Two files per orientation: a light preview (opens the site fast) and the HD film (swapped in when ready).
   const FILES = {
     // Renovation film (Flow 1080p, watermark removed); portrait = centred 9:16 crop of the same film
-    // v4b: light 720p all-intra scrub file (Bath-Studio spec) — each seek decodes one frame, buttery scroll
-    land: { preview: 'assets/video/film-preview.mp4?v=4b1', hd: 'assets/video/film-720.mp4?v=4b1' },
+    land: { preview: 'assets/video/film-preview.mp4?v=4b1', hd: 'assets/video/film-1080.mp4?v=4b1' },
     port: { preview: 'assets/video/film-portrait-preview.mp4?v=4b1', hd: 'assets/video/film-portrait.mp4?v=4b1' },
   };
   const pickKey = () => (innerHeight > innerWidth * 1.1 ? 'port' : 'land');
@@ -251,8 +250,7 @@
       scrollTrigger: {
         trigger: filmEl,
         start: 'top top',
-        // v4b: ~0.6 screen per scene → whole film finishes in ~3 screens (Bath-Studio pace)
-        end: () => '+=' + Math.round(innerHeight * STEP_COUNT * 1.3),
+        end: () => '+=' + Math.round(innerHeight * STEP_COUNT),
         pin: stage,
         scrub: true,
         anticipatePin: 1,
@@ -276,19 +274,17 @@
       const isLast = k === STEP_COUNT;
       const words = splitWords($('.chapter__title', ch));
       const side = $$('.chapter__num, .chapter__body, .chapter__actions', ch);
-      // v4b: quick reveal, then HOLD the heading fully readable for ~70% of the scene,
-      // so a free-scroll stop never lands on half-shown words.
       const tIn = rest - 4.6;
 
-      tl.fromTo(ch, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.25 }, tIn)
-        .fromTo(words, { yPercent: 115 }, { yPercent: 0, stagger: 0.05, duration: 0.7, ease: 'power3.out' }, tIn)
-        .fromTo(side, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, stagger: 0.07, duration: 0.7, ease: 'power2.out' }, tIn + 0.3);
+      tl.fromTo(ch, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, tIn)
+        .fromTo(words, { yPercent: 115 }, { yPercent: 0, stagger: 0.25, duration: 3, ease: 'power3.out' }, tIn)
+        .fromTo(side, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, stagger: 0.3, duration: 2.4, ease: 'power2.out' }, tIn + 0.8);
 
       if (!isLast) {
-        const tOut = rest + 4.2;
-        tl.to(words, { yPercent: -115, stagger: 0.04, duration: 0.7, ease: 'power2.in' }, tOut)
-          .to(side, { autoAlpha: 0, y: -16, duration: 0.6, ease: 'power2.in' }, tOut)
-          .to(ch, { autoAlpha: 0, duration: 0.25 }, tOut + 0.9);
+        const tOut = rest + 0.8;
+        tl.to(words, { yPercent: -115, stagger: 0.1, duration: 2.2, ease: 'power2.in' }, tOut)
+          .to(side, { autoAlpha: 0, y: -16, duration: 1.8, ease: 'power2.in' }, tOut)
+          .to(ch, { autoAlpha: 0, duration: 0.3 }, tOut + 2.4);
       }
     });
 
@@ -385,9 +381,7 @@
     initForm();
     initNav();             // last: all pins exist, so positions are correct
     ScrollTrigger.refresh();
-    // v4b: native free-scrolling (Bath-Studio style) — the pinned film is scrubbed
-    // directly by the browser's own scroll. No wheel/touch hijack, no forced glide.
-    // (initStepper / the Observer that grabbed the wheel is intentionally not called.)
+    initStepper();
 
     let resizeTimer;
     addEventListener('resize', () => {
