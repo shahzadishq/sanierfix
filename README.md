@@ -86,4 +86,4 @@ Copy of V3 with a 5-scene renovation film (Flow 1080p, no people): scaffolding &
 
 ## V4b — `/v4b/`
 
-Copy of V4 with the Kling renovation film (5 clips, no people): scaffolding goes up → renovation behind the scaffolding → scaffolding comes down → dusk and lights on → through the opening front door into the living room and back outside. 18 s, 432 frames at 24 fps; 0.4 s dissolves between clips, Kling watermark cropped, Gemini sparkle on the garden wall removed, the plank glitch while the scaffolding comes down sped up. Chapters at frames 108, 242, 300, 378, 431.
+Copy of V4 (native 1:1 scroll, 720p all-intra scrub file — from branch claude/v4b-preview) with the Kling renovation film (5 clips, no people): scaffolding goes up → renovation behind the scaffolding → scaffolding comes down → dusk and lights on → through the opening front door into the living room and back outside. 18 s, 432 frames at 24 fps; 0.4 s dissolves between clips, Kling watermark cropped, Gemini sparkle on the garden wall removed, the plank glitch while the scaffolding comes down sped up. Chapters at frames 108, 242, 300, 378, 431.
