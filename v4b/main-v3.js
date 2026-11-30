@@ -178,7 +178,7 @@
     const frames = Math.abs(STEPS[n] - STEPS[Math.max(0, Math.min(STEP_COUNT, from))]);
     gsap.to(window, {
       scrollTo: { y: stepY(n), autoKill: false },
-      duration: reduceMotion ? 0 : Math.min(3.2, 1.5 + frames * 0.013),
+      duration: reduceMotion ? 0 : Math.min(5.5, 1.8 + frames * 0.012),
       ease: 'sine.inOut',
       overwrite: true,
       onComplete: () => setTimeout(() => { animating = false; }, 350),
@@ -252,7 +252,7 @@
         trigger: filmEl,
         start: 'top top',
         // v4b: ~0.6 screen per scene → whole film finishes in ~3 screens (Bath-Studio pace)
-        end: () => '+=' + Math.round(innerHeight * STEP_COUNT * 0.6),
+        end: () => '+=' + Math.round(innerHeight * STEP_COUNT * 1.3),
         pin: stage,
         scrub: true,
         anticipatePin: 1,
