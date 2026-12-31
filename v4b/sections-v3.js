@@ -13,7 +13,7 @@
     if (!root) return;
     const RM = !!reduceMotion;
 
-    /* ---------- before / after: pinned AI scan (created first: later triggers must see its pin spacing) ---------- */
+    /* ---------- before / after: AI scan ---------- */
     const ba = $('[data-ba]');
     if (ba) {
       const bar = $('[data-ba-bar]');
@@ -31,16 +31,15 @@
       } else {
         const o = { p: 100 };
         setP(100); range.value = 100;
-        gsap.timeline({
-          scrollTrigger: {
-            trigger: '[data-x-ba]', start: 'top top', end: () => '+=' + Math.round(innerHeight * 1.5),
-            pin: true, scrub: 0.8, invalidateOnRefresh: true,
-            onUpdate: (self) => { const free = self.progress > 0.985; ba.classList.toggle('is-free', free); },
-          },
-        })
-          .fromTo(ba, { scale: 0.86, rotateX: 10, transformPerspective: 1400 }, { scale: 1, rotateX: 0, duration: 0.25, ease: 'power2.out' }, 0)
-          .to(o, { p: 0, duration: 1, ease: 'none', onUpdate: () => { setP(o.p); range.value = o.p; } }, 0.15)
-          .to({}, { duration: 0.12 });
+        // The section scrolls normally (no pin). The scan runs once by itself when the picture comes into view;
+        // the visitor can drag the line at any time.
+        ba.classList.add('is-free');
+        const scan = gsap.to(o, {
+          p: 0, duration: 2.8, ease: 'power1.inOut',
+          onUpdate: () => { setP(o.p); range.value = o.p; },
+          scrollTrigger: { trigger: ba, start: 'top 55%', once: true },
+        });
+        ['pointerdown', 'keydown'].forEach((ev) => range.addEventListener(ev, () => scan.kill()));
       }
     }
 
