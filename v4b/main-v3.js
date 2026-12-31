@@ -6,6 +6,7 @@
   'use strict';
 
   const FRAME_COUNT = 429;              // 17.9 s Kling one-shot film at 24 fps with the vertical SANIER FIX side banner
+  const FRAME_COUNT_PORT = 354;         // portrait film: whole house, no banner, therefore shorter
   const SEG = 10;                       // timeline units per step
 
   const root = document.documentElement;
@@ -67,7 +68,7 @@
   const STEP_COUNT = STEPS.length - 1;
   // The portrait film has its own rest frames (data-frame-port); scroll positions stay the same,
   // the playhead is remapped piecewise so every stop lands on that film's still frame.
-  const PORT_STEPS = [0, ...chapters.map((c) => Math.min(FRAME_COUNT - 1, Number(c.dataset.framePort || c.dataset.frame)))];
+  const PORT_STEPS = [0, ...chapters.map((c) => Math.min(FRAME_COUNT_PORT - 1, Number(c.dataset.framePort || c.dataset.frame)))];
   const toFilmFrame = (f) => {
     if (currentKey !== 'port') return f;
     for (let i = 0; i < STEP_COUNT; i++) {
@@ -86,9 +87,9 @@
 
   // Light preview opens the site fast, the 1080p film is swapped in when ready; the stills keep every stop sharp meanwhile.
   const FILES = {
-    // Kling renovation film with side banner; portrait = 9:16 crop that pans to the banner and back
+    // Kling renovation film with side banner; portrait = own film without banner, whole house visible
     land: { preview: 'assets/video/film-preview.mp4?v=4b6', hd: 'assets/video/film-1080.mp4?v=4b3' },
-    port: { preview: 'assets/video/film-portrait-preview.mp4?v=4b6', hd: 'assets/video/film-portrait.mp4?v=4b3' },
+    port: { preview: 'assets/video/film-portrait-preview.mp4?v=4b9', hd: 'assets/video/film-portrait.mp4?v=4b9' },
   };
   const pickKey = () => (innerHeight > innerWidth * 1.1 ? 'port' : 'land');
   let currentKey = pickKey();
@@ -141,7 +142,7 @@
           im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => { im.ok = true; res(); });
           im.onerror = res;
         });
-        im.src = 'assets/stills/' + key + '-' + n + '.webp?v=4b8';
+        im.src = 'assets/stills/' + key + '-' + n + '.webp?v=4b9';
         return im;
       });
     }
@@ -166,7 +167,7 @@
 
   // Scrub loop: ease towards the target time, one seek at a time.
   (function loop() {
-    const target = (toFilmFrame(state.frame) / (FRAME_COUNT - 1)) * duration;
+    const target = (toFilmFrame(state.frame) / ((currentKey === 'port' ? FRAME_COUNT_PORT : FRAME_COUNT) - 1)) * duration;
     cur += (target - cur) * (reduceMotion ? 1 : 0.24);
     if (Math.abs(target - cur) < 0.002) cur = target;
     if (!video.paused && video.dataset.primed) { try { video.pause(); } catch (e) {} }

@@ -33,9 +33,11 @@
     .film__still.is-on { opacity: 1; transition: opacity .7s ease-in-out; }</style>
   <style id="banner-stop">/* first stop shows the SANIER FIX banner: keep its QR code free */
     .film__rail li:first-child.is-active ~ li button { color: transparent; }
-    @media (max-width: 860px) and (orientation: portrait) {
-      .chapter--banner { top: 96px !important; bottom: auto !important; }
-      .chapter--banner .chapter__body { display: none; }
+  </style>
+  <style id="film-port">/* portrait screens: whole house at the top (own film without banner), text below on navy */
+    @media (max-aspect-ratio: 10/11) {
+      .film__video, .film__still, .film__poster { inset: 0 0 auto 0; height: auto; aspect-ratio: 1000 / 1118; object-position: 50% 100%;
+        -webkit-mask-image: linear-gradient(#000 80%, transparent 99%); mask-image: linear-gradient(#000 80%, transparent 99%); }
     }
   </style>
   <script>document.documentElement.classList.add('js');</script>
@@ -128,27 +130,27 @@
 
         <!-- One chapter per step. data-frame = the frame the scroll rests on. -->
         <div class="chapters">
-          <article class="chapter chapter--left chapter--banner" data-chapter data-frame="118" data-label="Gerüst">
+          <article class="chapter chapter--left chapter--banner" data-chapter data-frame="118" data-frame-port="56" data-label="Gerüst">
             <p class="chapter__num"><b>01</b> Gerüst &amp; Dämmung</p>
             <h2 class="chapter__title" data-split>Der erste <em>Schritt.</em></h2>
             <p class="chapter__body">Bestandsaufnahme, Gerüstbau und Rückbau – sauber vorbereitet für eine energieeffiziente Dämmung.</p>
           </article>
-          <article class="chapter chapter--left" data-chapter data-frame="178" data-label="Fassade">
+          <article class="chapter chapter--left" data-chapter data-frame="178" data-frame-port="103" data-label="Fassade">
             <p class="chapter__num"><b>02</b> Fassade &amp; Anstrich</p>
             <h2 class="chapter__title" data-split>Aus Alt <em>wird Neu.</em></h2>
             <p class="chapter__body">Putz und Anstrich, neue Fassade, Fenster, Garagentor und Eingang – Schritt für Schritt saniert, termingerecht umgesetzt.</p>
           </article>
-          <article class="chapter chapter--left" data-chapter data-frame="208" data-label="Licht">
+          <article class="chapter chapter--left" data-chapter data-frame="208" data-frame-port="133" data-label="Licht">
             <p class="chapter__num"><b>03</b> Licht &amp; Atmosphäre</p>
             <h2 class="chapter__title" data-split>Ein Zuhause, <em>das strahlt.</em></h2>
             <p class="chapter__body">Außenbeleuchtung und durchdachte Lichtplanung – damit Ihr Zuhause auch am Abend überzeugt.</p>
           </article>
-          <article class="chapter chapter--left" data-chapter data-frame="330" data-label="Innenausbau">
+          <article class="chapter chapter--left" data-chapter data-frame="330" data-frame-port="255" data-label="Innenausbau">
             <p class="chapter__num"><b>04</b> Innenausbau</p>
             <h2 class="chapter__title" data-split>Licht, Raum <em>und Wärme.</em></h2>
             <p class="chapter__body">Böden, Trockenbau, Malerarbeiten, moderne Bäder und Lichtplanung – Wohlfühlräume aus einer Hand.</p>
           </article>
-          <article class="chapter chapter--end" data-chapter data-frame="428" data-label="Ihr Zuhause">
+          <article class="chapter chapter--end" data-chapter data-frame="428" data-frame-port="353" data-label="Ihr Zuhause">
             <p class="chapter__num"><b>05</b> Ihr Zuhause</p>
             <h2 class="chapter__title chapter__title--xl" data-split>Alles <em>aus einer Hand.</em></h2>
             <div class="chapter__actions">
@@ -616,6 +618,6 @@
   <script src="preview.js?v=2" defer></script>
   <script src="how.js?v=1" defer></script>
   <script src="sections-v3.js?v=8" defer></script>
-  <script src="main-v3.js?v=4b8" defer></script>
+  <script src="main-v3.js?v=4b9" defer></script>
 </body>
 </html>
