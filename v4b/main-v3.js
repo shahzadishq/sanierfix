@@ -5,7 +5,7 @@
 (() => {
   'use strict';
 
-  const FRAME_COUNT = 432;              // 18 s Kling film at 24 fps (5 clips, watermark cropped)
+  const FRAME_COUNT = 429;              // 17.9 s Kling one-shot film at 24 fps with the vertical SANIER FIX side banner
   const SEG = 10;                       // timeline units per step
 
   const root = document.documentElement;
@@ -86,9 +86,9 @@
 
   // Two files per orientation: a light preview (opens the site fast) and the HD film (swapped in when ready).
   const FILES = {
-    // Renovation film (Flow 1080p, watermark removed); portrait = centred 9:16 crop of the same film
-    land: { preview: 'assets/video/film-preview.mp4?v=4b1', hd: 'assets/video/film-1080.mp4?v=4b1' },
-    port: { preview: 'assets/video/film-portrait-preview.mp4?v=4b1', hd: 'assets/video/film-portrait.mp4?v=4b1' },
+    // Kling renovation film with side banner; portrait = 9:16 crop that pans to the banner and back
+    land: { preview: 'assets/video/film-preview.mp4?v=4b2', hd: 'assets/video/film-1080.mp4?v=4b2' },
+    port: { preview: 'assets/video/film-portrait-preview.mp4?v=4b2', hd: 'assets/video/film-portrait.mp4?v=4b2' },
   };
   const pickKey = () => (innerHeight > innerWidth * 1.1 ? 'port' : 'land');
   let currentKey = pickKey();

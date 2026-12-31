@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://sanier-fix.com">
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Yellowtail&display=swap" rel="stylesheet">
 
-  <link rel="preload" as="image" href="assets/img/poster.jpg?v=4b1">
+  <link rel="preload" as="image" href="assets/img/poster.jpg?v=4b2">
   <link rel="stylesheet" href="../css/style.css?v=v3c">
   <link rel="stylesheet" href="v3.css?v=6">
   <link rel="stylesheet" href="preview.css?v=3">
@@ -29,6 +29,13 @@
   <link rel="stylesheet" href="how.css?v=1">
   <style id="nav-soft">.nav{transition:transform .6s var(--ease),background .7s ease,color .7s ease,box-shadow .7s ease,padding .7s ease}.nav .nav__brand img{transition:height .7s ease}</style>
   <style>/* show the whole house: on screens wider than 16:9 crop from the ground, never the roof */ .film__video, .film__poster { object-position: 50% 45%; }</style>
+  <style id="banner-stop">/* first stop shows the SANIER FIX banner: keep its QR code free */
+    .film__rail li:first-child.is-active ~ li button { color: transparent; }
+    @media (max-width: 860px) and (orientation: portrait) {
+      .chapter--banner { top: 96px !important; bottom: auto !important; }
+      .chapter--banner .chapter__body { display: none; }
+    }
+  </style>
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body class="v3">
@@ -106,7 +113,7 @@
       <div class="film__stage" data-film>
         <div class="film__frame">
           <video class="film__video" data-film-video muted playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"></video>
-          <img class="film__poster" src="assets/img/poster.jpg?v=4b1" alt="">
+          <img class="film__poster" src="assets/img/poster.jpg?v=4b2" alt="">
           <div class="film__shade"></div>
         </div>
 
@@ -119,33 +126,28 @@
 
         <!-- One chapter per step. data-frame = the frame the scroll rests on. -->
         <div class="chapters">
-          <article class="chapter chapter--left" data-chapter data-frame="108" data-label="Gerüst">
+          <article class="chapter chapter--left chapter--banner" data-chapter data-frame="118" data-label="Gerüst">
             <p class="chapter__num"><b>01</b> Gerüst &amp; Dämmung</p>
             <h2 class="chapter__title" data-split>Der erste <em>Schritt.</em></h2>
             <p class="chapter__body">Bestandsaufnahme, Gerüstbau und Rückbau – sauber vorbereitet für eine energieeffiziente Dämmung.</p>
           </article>
-          <article class="chapter chapter--left" data-chapter data-frame="182" data-label="Fassade">
+          <article class="chapter chapter--left" data-chapter data-frame="178" data-label="Fassade">
             <p class="chapter__num"><b>02</b> Fassade &amp; Anstrich</p>
             <h2 class="chapter__title" data-split>Aus Alt <em>wird Neu.</em></h2>
             <p class="chapter__body">Putz und Anstrich, neue Fassade, Fenster, Garagentor und Eingang – Schritt für Schritt saniert, termingerecht umgesetzt.</p>
           </article>
-          <article class="chapter chapter--left" data-chapter data-frame="242" data-label="Gerüstabbau">
-            <p class="chapter__num"><b>03</b> Gerüstabbau</p>
-            <h2 class="chapter__title" data-split>Das Ergebnis <em>zeigt sich.</em></h2>
-            <p class="chapter__body">Das Gerüst kommt runter, die neue Fassade steht – sauber, fertig und bereit für den Einzug.</p>
-          </article>
-          <article class="chapter chapter--left" data-chapter data-frame="300" data-label="Licht">
-            <p class="chapter__num"><b>04</b> Licht &amp; Atmosphäre</p>
+          <article class="chapter chapter--left" data-chapter data-frame="220" data-label="Licht">
+            <p class="chapter__num"><b>03</b> Licht &amp; Atmosphäre</p>
             <h2 class="chapter__title" data-split>Ein Zuhause, <em>das strahlt.</em></h2>
             <p class="chapter__body">Außenbeleuchtung und durchdachte Lichtplanung – damit Ihr Zuhause auch am Abend überzeugt.</p>
           </article>
-          <article class="chapter chapter--left" data-chapter data-frame="378" data-label="Innenausbau">
-            <p class="chapter__num"><b>05</b> Innenausbau</p>
+          <article class="chapter chapter--left" data-chapter data-frame="330" data-label="Innenausbau">
+            <p class="chapter__num"><b>04</b> Innenausbau</p>
             <h2 class="chapter__title" data-split>Licht, Raum <em>und Wärme.</em></h2>
             <p class="chapter__body">Böden, Trockenbau, Malerarbeiten, moderne Bäder und Lichtplanung – Wohlfühlräume aus einer Hand.</p>
           </article>
-          <article class="chapter chapter--end" data-chapter data-frame="431" data-label="Ihr Zuhause">
-            <p class="chapter__num"><b>06</b> Ihr Zuhause</p>
+          <article class="chapter chapter--end" data-chapter data-frame="428" data-label="Ihr Zuhause">
+            <p class="chapter__num"><b>05</b> Ihr Zuhause</p>
             <h2 class="chapter__title chapter__title--xl" data-split>Alles <em>aus einer Hand.</em></h2>
             <div class="chapter__actions">
               <a class="btn btn--blue" href="#kontakt"><span>Projekt anfragen</span></a>
@@ -612,6 +614,6 @@
   <script src="preview.js?v=2" defer></script>
   <script src="how.js?v=1" defer></script>
   <script src="sections-v3.js?v=7" defer></script>
-  <script src="main-v3.js?v=4b4yL" defer></script>
+  <script src="main-v3.js?v=4b2" defer></script>
 </body>
 </html>
