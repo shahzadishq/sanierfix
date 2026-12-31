@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://sanier-fix.com">
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Yellowtail&display=swap" rel="stylesheet">
 
-  <link rel="preload" as="image" href="assets/img/poster.jpg?v=4b2">
+  <link rel="preload" as="image" href="assets/img/poster.jpg?v=4b3">
   <link rel="stylesheet" href="../css/style.css?v=v3c">
   <link rel="stylesheet" href="v3.css?v=6">
   <link rel="stylesheet" href="preview.css?v=3">
@@ -29,6 +29,8 @@
   <link rel="stylesheet" href="how.css?v=1">
   <style id="nav-soft">.nav{transition:transform .6s var(--ease),background .7s ease,color .7s ease,box-shadow .7s ease,padding .7s ease}.nav .nav__brand img{transition:height .7s ease}</style>
   <style>/* show the whole house: on screens wider than 16:9 crop from the ground, never the roof */ .film__video, .film__poster { object-position: 50% 45%; }</style>
+  <style id="film-still">.film__still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; opacity: 0; transition: opacity .12s linear; pointer-events: none; }
+    .film__still.is-on { opacity: 1; transition: opacity .35s ease; }</style>
   <style id="banner-stop">/* first stop shows the SANIER FIX banner: keep its QR code free */
     .film__rail li:first-child.is-active ~ li button { color: transparent; }
     @media (max-width: 860px) and (orientation: portrait) {
@@ -113,7 +115,7 @@
       <div class="film__stage" data-film>
         <div class="film__frame">
           <video class="film__video" data-film-video muted playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"></video>
-          <img class="film__poster" src="assets/img/poster.jpg?v=4b2" alt="">
+          <img class="film__poster" src="assets/img/poster.jpg?v=4b3" alt="">
           <div class="film__shade"></div>
         </div>
 
@@ -614,6 +616,6 @@
   <script src="preview.js?v=2" defer></script>
   <script src="how.js?v=1" defer></script>
   <script src="sections-v3.js?v=7" defer></script>
-  <script src="main-v3.js?v=4b2" defer></script>
+  <script src="main-v3.js?v=4b3" defer></script>
 </body>
 </html>
