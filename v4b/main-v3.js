@@ -87,8 +87,8 @@
   // Light preview opens the site fast, the 1080p film is swapped in when ready; the stills keep every stop sharp meanwhile.
   const FILES = {
     // Kling renovation film with side banner; portrait = 9:16 crop that pans to the banner and back
-    land: { preview: 'assets/video/film-preview.mp4?v=4b4', hd: 'assets/video/film-1080.mp4?v=4b3' },
-    port: { preview: 'assets/video/film-portrait-preview.mp4?v=4b4', hd: 'assets/video/film-portrait.mp4?v=4b3' },
+    land: { preview: 'assets/video/film-preview.mp4?v=4b6', hd: 'assets/video/film-1080.mp4?v=4b3' },
+    port: { preview: 'assets/video/film-portrait-preview.mp4?v=4b6', hd: 'assets/video/film-portrait.mp4?v=4b3' },
   };
   const pickKey = () => (innerHeight > innerWidth * 1.1 ? 'port' : 'land');
   let currentKey = pickKey();
@@ -342,12 +342,13 @@
     if (loaderEl) loaderEl.style.setProperty('--p', shown / 100);
   }
 
-  function fetchBlob(url, onProgress) {
+  function fetchBlob(url, onProgress, onDone) {
     return fetch(url).then((r) => {
       if (!r.ok || !r.body) throw new Error('stream');
       const total = +(r.headers.get('content-length') || 0);
       let got = 0; const chunks = []; const rd = r.body.getReader();
       const pump = () => rd.read().then((x) => {
+        if (x.done && onDone) onDone(got);
         if (x.done) return URL.createObjectURL(new Blob(chunks, { type: 'video/mp4' }));
         chunks.push(x.value); got += x.value.length;
         if (total && onProgress) onProgress(got / total);
@@ -359,17 +360,29 @@
 
   // Strictly one after the other, so a slow connection never splits its bandwidth:
   // 1) sharp stills of every stop  2) light preview -> open the site  3) 1080p film, swapped in seamlessly
+  // (only when the measured speed is good enough: 37 MB would block a slow line for minutes)
   function loadFilm(key, onReady) {
     const f = FILES[key];
     const show = (url) => { if (key === currentKey) showFile(url); };
+    const HD_MIN_MBPS = 8;
+    let mbps = 0;
     Promise.race([
       loadStills(key, (p) => { if (!started) setLoader(p * 0.2); }),
       new Promise((r) => setTimeout(r, 15000)),
     ])
-      .then(() => fetchBlob(f.preview, (p) => { if (!started) setLoader(0.2 + p * 0.77); }))
+      .then(() => {
+        const t0 = performance.now();
+        return fetchBlob(f.preview, (p) => { if (!started) setLoader(0.2 + p * 0.77); }, (bytes) => {
+          mbps = (bytes * 8) / 1000 / Math.max(1, performance.now() - t0);
+        });
+      })
       .then(show, () => show(f.preview))
       .then(() => { onReady && onReady(); return loadStills(key); })
-      .then(() => fetchBlob(f.hd).then(show, () => {}));
+      .then(() => {
+        const c = navigator.connection;
+        if (mbps < HD_MIN_MBPS || (c && c.saveData)) return null;
+        return fetchBlob(f.hd).then(show, () => {});
+      });
   }
 
   function start() {
