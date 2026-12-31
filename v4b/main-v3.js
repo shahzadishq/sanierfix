@@ -84,11 +84,11 @@
   let duration = FRAME_COUNT / 24;
   let cur = 0, inflight = false;
 
-  // One full-quality file per orientation (all-intra 1080p), so no soft preview is ever shown.
+  // Light preview opens the site fast, the 1080p film is swapped in when ready; the stills keep every stop sharp meanwhile.
   const FILES = {
     // Kling renovation film with side banner; portrait = 9:16 crop that pans to the banner and back
-    land: { preview: 'assets/video/film-1080.mp4?v=4b3', hd: 'assets/video/film-1080.mp4?v=4b3' },
-    port: { preview: 'assets/video/film-portrait.mp4?v=4b3', hd: 'assets/video/film-portrait.mp4?v=4b3' },
+    land: { preview: 'assets/video/film-preview.mp4?v=4b4', hd: 'assets/video/film-1080.mp4?v=4b3' },
+    port: { preview: 'assets/video/film-portrait-preview.mp4?v=4b4', hd: 'assets/video/film-portrait.mp4?v=4b3' },
   };
   const pickKey = () => (innerHeight > innerWidth * 1.1 ? 'port' : 'land');
   let currentKey = pickKey();
@@ -141,8 +141,11 @@
       stills[key][n] = im;
     });
   }
-  let stillOn = false;
+  let stillOn = false, restFrame = -1, restSince = 0;
   function updateStill(resting) {
+    // on a slow connection the film may lag behind: after a short wait the sharp still shows the scene anyway
+    if (state.frame !== restFrame) { restFrame = state.frame; restSince = performance.now(); }
+    if (performance.now() - restSince > 700) resting = true;
     const n = resting ? STEPS.findIndex((f) => Math.abs(f - state.frame) < 0.05) : -1;
     const im = n >= 0 ? stills[currentKey][n] : null;
     const show = !!(im && im.ok);
@@ -348,14 +351,13 @@
 
   // 1) light preview → open the site  2) HD film in the background → swap in seamlessly
   function loadFilm(key, onReady) {
+    loadStills(key);
     const f = FILES[key];
     fetchBlob(f.preview, (p) => { if (!started) setLoader(p * 0.97); })
       .then((url) => { if (key === currentKey) showFile(url); })
       .catch(() => { if (key === currentKey) showFile(f.preview); })
       .then(() => {
         onReady && onReady();
-        loadStills(key);
-        if (f.hd === f.preview) return;
         return fetchBlob(f.hd).then((url) => { if (key === currentKey) showFile(url); })
           .catch(() => { if (key === currentKey) showFile(f.hd); });
       });
@@ -395,7 +397,7 @@
     if (started) return;
     if (!video.getAttribute('src')) showFile(FILES[currentKey].preview);
     start();
-  }, 30000);
+  }, 20000);
 
   /* ==========================================================================
      Page
