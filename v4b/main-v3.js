@@ -84,11 +84,11 @@
   let duration = FRAME_COUNT / 24;
   let cur = 0, inflight = false;
 
-  // Two files per orientation: a light preview (opens the site fast) and the HD film (swapped in when ready).
+  // One full-quality file per orientation (all-intra 1080p), so no soft preview is ever shown.
   const FILES = {
     // Kling renovation film with side banner; portrait = 9:16 crop that pans to the banner and back
-    land: { preview: 'assets/video/film-preview.mp4?v=4b2', hd: 'assets/video/film-1080.mp4?v=4b2' },
-    port: { preview: 'assets/video/film-portrait-preview.mp4?v=4b2', hd: 'assets/video/film-portrait.mp4?v=4b2' },
+    land: { preview: 'assets/video/film-1080.mp4?v=4b3', hd: 'assets/video/film-1080.mp4?v=4b3' },
+    port: { preview: 'assets/video/film-portrait.mp4?v=4b3', hd: 'assets/video/film-portrait.mp4?v=4b3' },
   };
   const pickKey = () => (innerHeight > innerWidth * 1.1 ? 'port' : 'land');
   let currentKey = pickKey();
@@ -127,6 +127,29 @@
     nv.src = url; nv.load();
   }
 
+  // Full-quality still of each rest frame, laid over the film while it stands still
+  const stillEl = document.createElement('img');
+  stillEl.className = 'film__still'; stillEl.alt = ''; stillEl.setAttribute('aria-hidden', 'true');
+  $('.film__shade').before(stillEl);
+  const stills = { land: [], port: [] };
+  function loadStills(key) {
+    if (stills[key].length) return;
+    STEPS.forEach((_, n) => {
+      const im = new Image();
+      im.src = 'assets/stills/' + key + '-' + n + '.webp?v=4b3';
+      (im.decode ? im.decode() : Promise.reject()).then(() => { im.ok = true; }).catch(() => { im.onload = () => { im.ok = true; }; if (im.complete && im.naturalWidth) im.ok = true; });
+      stills[key][n] = im;
+    });
+  }
+  let stillOn = false;
+  function updateStill(resting) {
+    const n = resting ? STEPS.findIndex((f) => Math.abs(f - state.frame) < 0.05) : -1;
+    const im = n >= 0 ? stills[currentKey][n] : null;
+    const show = !!(im && im.ok);
+    if (show && stillEl.src !== im.src) stillEl.src = im.src;
+    if (show !== stillOn) { stillOn = show; stillEl.classList.toggle('is-on', show); }
+  }
+
   // Scrub loop: ease towards the target time, one seek at a time.
   (function loop() {
     const target = (toFilmFrame(state.frame) / (FRAME_COUNT - 1)) * duration;
@@ -137,6 +160,7 @@
       inflight = true;
       try { video.currentTime = Math.min(duration - 0.001, Math.max(0, cur)); } catch (e) { inflight = false; }
     }
+    updateStill(cur === target && !inflight && Math.abs(video.currentTime - Math.min(duration - 0.001, target)) < 0.03);
     requestAnimationFrame(loop);
   })();
 
@@ -330,6 +354,8 @@
       .catch(() => { if (key === currentKey) showFile(f.preview); })
       .then(() => {
         onReady && onReady();
+        loadStills(key);
+        if (f.hd === f.preview) return;
         return fetchBlob(f.hd).then((url) => { if (key === currentKey) showFile(url); })
           .catch(() => { if (key === currentKey) showFile(f.hd); });
       });
@@ -369,7 +395,7 @@
     if (started) return;
     if (!video.getAttribute('src')) showFile(FILES[currentKey].preview);
     start();
-  }, 20000);
+  }, 30000);
 
   /* ==========================================================================
      Page
