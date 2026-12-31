@@ -37,9 +37,22 @@
         const scan = gsap.to(o, {
           p: 0, duration: 2.8, ease: 'power1.inOut',
           onUpdate: () => { setP(o.p); range.value = o.p; },
-          scrollTrigger: { trigger: ba, start: 'top 55%', once: true },
+          scrollTrigger: { trigger: ba, start: 'top 72%', once: true },
         });
         ['pointerdown', 'keydown'].forEach((ev) => range.addEventListener(ev, () => scan.kill()));
+
+        // Touch: the slider itself ignores fingers (see .ba__range in index.html). A vertical swipe on the picture only
+        // scrolls the page and never stops the scan; a sideways swipe moves the line.
+        let x0 = 0, y0 = 0, drag = false;
+        ba.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; drag = false; }, { passive: true });
+        ba.addEventListener('touchmove', (e) => {
+          const t = e.touches[0], dx = Math.abs(t.clientX - x0), dy = Math.abs(t.clientY - y0);
+          if (!drag) { if (dx < 8 || dx < dy * 1.2) return; drag = true; scan.kill(); }
+          if (e.cancelable) e.preventDefault();
+          const r = ba.getBoundingClientRect();
+          o.p = Math.max(0, Math.min(100, ((t.clientX - r.left) / r.width) * 100));
+          setP(o.p); range.value = o.p;
+        }, { passive: false });
       }
     }
 
