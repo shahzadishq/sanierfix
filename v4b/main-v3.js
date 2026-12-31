@@ -132,14 +132,22 @@
   stillEl.className = 'film__still'; stillEl.alt = ''; stillEl.setAttribute('aria-hidden', 'true');
   $('.film__shade').before(stillEl);
   const stills = { land: [], port: [] };
-  function loadStills(key) {
-    if (stills[key].length) return;
-    STEPS.forEach((_, n) => {
-      const im = new Image();
-      im.src = 'assets/stills/' + key + '-' + n + '.webp?v=4b3';
-      (im.decode ? im.decode() : Promise.reject()).then(() => { im.ok = true; }).catch(() => { im.onload = () => { im.ok = true; }; if (im.complete && im.naturalWidth) im.ok = true; });
-      stills[key][n] = im;
-    });
+  function loadStills(key, onProgress) {
+    if (!stills[key].length) {
+      stills[key] = STEPS.map((_, n) => {
+        const im = new Image();
+        im.fetchPriority = 'high';
+        im.done = new Promise((res) => {
+          im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => { im.ok = true; res(); });
+          im.onerror = res;
+        });
+        im.src = 'assets/stills/' + key + '-' + n + '.webp?v=4b5';
+        return im;
+      });
+    }
+    let got = 0;
+    stills[key].forEach((im) => im.done.then(() => onProgress && onProgress(++got / STEPS.length)));
+    return Promise.all(stills[key].map((im) => im.done));
   }
   let stillOn = false, restFrame = -1, restSince = 0;
   function updateStill(resting) {
@@ -349,18 +357,19 @@
     });
   }
 
-  // 1) light preview → open the site  2) HD film in the background → swap in seamlessly
+  // Strictly one after the other, so a slow connection never splits its bandwidth:
+  // 1) sharp stills of every stop  2) light preview -> open the site  3) 1080p film, swapped in seamlessly
   function loadFilm(key, onReady) {
-    loadStills(key);
     const f = FILES[key];
-    fetchBlob(f.preview, (p) => { if (!started) setLoader(p * 0.97); })
-      .then((url) => { if (key === currentKey) showFile(url); })
-      .catch(() => { if (key === currentKey) showFile(f.preview); })
-      .then(() => {
-        onReady && onReady();
-        return fetchBlob(f.hd).then((url) => { if (key === currentKey) showFile(url); })
-          .catch(() => { if (key === currentKey) showFile(f.hd); });
-      });
+    const show = (url) => { if (key === currentKey) showFile(url); };
+    Promise.race([
+      loadStills(key, (p) => { if (!started) setLoader(p * 0.2); }),
+      new Promise((r) => setTimeout(r, 15000)),
+    ])
+      .then(() => fetchBlob(f.preview, (p) => { if (!started) setLoader(0.2 + p * 0.77); }))
+      .then(show, () => show(f.preview))
+      .then(() => { onReady && onReady(); return loadStills(key); })
+      .then(() => fetchBlob(f.hd).then(show, () => {}));
   }
 
   function start() {
@@ -395,8 +404,7 @@
   // Safety net for very slow connections.
   setTimeout(() => {
     if (started) return;
-    if (!video.getAttribute('src')) showFile(FILES[currentKey].preview);
-    start();
+    start();   // the stills already show every stop; the film joins in as soon as it has arrived
   }, 20000);
 
   /* ==========================================================================
