@@ -89,7 +89,7 @@
   const FILES = {
     // Kling renovation film with side banner; portrait = own film without banner, whole house visible
     land: { preview: 'assets/video/film-preview.mp4?v=4b6', hd: 'assets/video/film-1080.mp4?v=4b3' },
-    port: { preview: 'assets/video/film-portrait-preview.mp4?v=4c0', hd: 'assets/video/film-portrait.mp4?v=4c0' },
+    port: { preview: 'assets/video/film-portrait-preview.mp4?v=4c1', hd: 'assets/video/film-portrait.mp4?v=4c1' },
   };
   const pickKey = () => (innerHeight > innerWidth * 1.1 ? 'port' : 'land');
   let currentKey = pickKey();
@@ -142,7 +142,7 @@
           im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => { im.ok = true; res(); });
           im.onerror = res;
         });
-        im.src = 'assets/stills/' + key + '-' + n + '.webp?v=' + (key === 'port' ? '4c0' : '4b9');
+        im.src = 'assets/stills/' + key + '-' + n + '.webp?v=' + (key === 'port' ? '4c1' : '4b9');
         return im;
       });
     }
