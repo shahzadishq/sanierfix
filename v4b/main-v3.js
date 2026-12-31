@@ -154,7 +154,8 @@
     // on a slow connection the film may lag behind: after a short wait the sharp still shows the scene anyway
     if (state.frame !== restFrame) { restFrame = state.frame; restSince = performance.now(); }
     if (performance.now() - restSince > 700) resting = true;
-    const n = resting ? STEPS.findIndex((f) => Math.abs(f - state.frame) < 0.05) : -1;
+    // tolerance: with display scaling (125 %…) the scroll rests a fraction of a pixel beside the stop
+    const n = resting ? STEPS.findIndex((f) => Math.abs(f - state.frame) < 0.8) : -1;
     const im = n >= 0 ? stills[currentKey][n] : null;
     const show = !!(im && im.ok);
     if (show && stillEl.src !== im.src) stillEl.src = im.src;
