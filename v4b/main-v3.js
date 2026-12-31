@@ -141,7 +141,7 @@
           im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => { im.ok = true; res(); });
           im.onerror = res;
         });
-        im.src = 'assets/stills/' + key + '-' + n + '.webp?v=4b5';
+        im.src = 'assets/stills/' + key + '-' + n + '.webp?v=4b8';
         return im;
       });
     }
@@ -153,7 +153,9 @@
   function updateStill(resting) {
     // on a slow connection the film may lag behind: after a short wait the sharp still shows the scene anyway
     if (state.frame !== restFrame) { restFrame = state.frame; restSince = performance.now(); }
-    if (performance.now() - restSince > 700) resting = true;
+    const still = performance.now() - restSince;
+    if (still > 700) resting = true;
+    else if (still < 120) resting = false;   // only once the scroll has really stopped, otherwise it flickers on leaving
     // tolerance: with display scaling (125 %…) the scroll rests a fraction of a pixel beside the stop
     const n = resting ? STEPS.findIndex((f) => Math.abs(f - state.frame) < 0.8) : -1;
     const im = n >= 0 ? stills[currentKey][n] : null;
